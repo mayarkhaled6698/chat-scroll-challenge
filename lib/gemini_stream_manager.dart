@@ -10,11 +10,7 @@ class GeminiStreamManager extends ChangeNotifier {
   final Map<String, TextStreamMessage> _originalMessages = {};
   final Map<String, String> _accumulatedTexts = {};
 
-  GeminiStreamManager({
-    required ChatController chatController,
-    required Duration chunkAnimationDuration,
-  })  : _chatController = chatController,
-        _chunkAnimationDuration = chunkAnimationDuration;
+  GeminiStreamManager({required ChatController chatController, required Duration chunkAnimationDuration}) : _chatController = chatController, _chunkAnimationDuration = chunkAnimationDuration;
 
   StreamState getState(String streamId) {
     return _streamStates[streamId] ?? const StreamStateLoading();
@@ -35,12 +31,9 @@ class GeminiStreamManager extends ChangeNotifier {
       processedChunk = processedChunk.substring(0, processedChunk.length - 1);
     }
 
-    _accumulatedTexts[streamId] =
-        (_accumulatedTexts[streamId] ?? '') + processedChunk;
+    _accumulatedTexts[streamId] = (_accumulatedTexts[streamId] ?? '') + processedChunk;
 
-    _streamStates[streamId] = StreamStateStreaming(
-      _accumulatedTexts[streamId]!,
-    );
+    _streamStates[streamId] = StreamStateStreaming(_accumulatedTexts[streamId]!);
     notifyListeners();
   }
 
@@ -57,12 +50,7 @@ class GeminiStreamManager extends ChangeNotifier {
     final originalMessage = _originalMessages[streamId];
     if (originalMessage == null) return;
 
-    final finalTextMessage = TextMessage(
-      id: originalMessage.id,
-      authorId: originalMessage.authorId,
-      createdAt: originalMessage.createdAt,
-      text: finalText,
-    );
+    final finalTextMessage = TextMessage(id: originalMessage.id, authorId: originalMessage.authorId, createdAt: originalMessage.createdAt, text: finalText);
 
     try {
       await _chatController.updateMessage(originalMessage, finalTextMessage);
@@ -82,12 +70,7 @@ class GeminiStreamManager extends ChangeNotifier {
       return;
     }
 
-    final errorTextMessage = TextMessage(
-      id: originalMessage.id,
-      authorId: originalMessage.authorId,
-      createdAt: originalMessage.createdAt,
-      text: '$currentText\n\n[${error.toString()}]',
-    );
+    final errorTextMessage = TextMessage(id: originalMessage.id, authorId: originalMessage.authorId, createdAt: originalMessage.createdAt, text: '$currentText\n\n[${error.toString()}]');
 
     try {
       await _chatController.updateMessage(originalMessage, errorTextMessage);
